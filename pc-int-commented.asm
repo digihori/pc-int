@@ -52,8 +52,9 @@ LC200:
     LP 0x20              ; C203: A0
     LDM                  ; C204: 59
     PUSH                 ; C205: 34
+LC206:
     IY                   ; C206: 06
-    LOOP 0x02            ; C207: 2F 02 ; <REL 戻りバイト数>
+    LOOP LC206           ; C207: 2F 02 ; <REL 相対 (戻りバイト数はアセンブラが計算)>
     DY                   ; C209: 07
 LC20A:
     IXL                  ; C20A: 24
@@ -134,18 +135,20 @@ LC252:
     CAL ROM_SETY_BA      ; C256: F1 EE ; <ROM ページ内コール>  ; ROM: Y ← BA (DEG/SQR 用)
     LIA 0x01             ; C258: 02 01
     PUSH                 ; C25A: 34
+LC25B:
     LIA 0x3B             ; C25B: 02 3B
     PUSH                 ; C25D: 34
     LP 0x03              ; C25E: 83
+LC25F:
     IY                   ; C25F: 06
     LDD                  ; C260: 57
     LIB 0xFF             ; C261: 03 FF
     SBM                  ; C263: 45
     MVDM                 ; C264: 53
-    LOOP 0x07            ; C265: 2F 07 ; <REL 戻りバイト数>
+    LOOP LC25F           ; C265: 2F 07 ; <REL 相対 (戻りバイト数はアセンブラが計算)>
     LP 0x06              ; C267: 86
     ADIM 0x04            ; C268: 70 04
-    LOOP 0x10            ; C26A: 2F 10 ; <REL 戻りバイト数>
+    LOOP LC25B           ; C26A: 2F 10 ; <REL 相対 (戻りバイト数はアセンブラが計算)>
     JRM LC21C            ; C26C: 2D 51 ; <REL 相対>
 
 ; ------------------------------------------------------------
@@ -463,8 +466,9 @@ LC3E5:
     LDM                  ; C3E6: 59
     ANIM 0x00            ; C3E7: 60 00
     NOPW                 ; C3E9: 4D
+LC3EA:
     ADM                  ; C3EA: 44
-    LOOP 0x02            ; C3EB: 2F 02 ; <REL 戻りバイト数>
+    LOOP LC3EA           ; C3EB: 2F 02 ; <REL 相対 (戻りバイト数はアセンブラが計算)>
     SBM                  ; C3ED: 45
     JP LC505             ; C3EE: 79 C5 05 ; <ABS 絶対アドレス>
 LC3F1:
@@ -488,13 +492,14 @@ LC400:
     PUSH                 ; C403: 34
     CPIA 0x00            ; C404: 67 00
     JRZP LC40E           ; C406: 38 07 ; <REL 相対>
+LC408:
     WAIT 0xC8            ; C408: 4E C8
     WAIT 0xFF            ; C40A: 4E FF
     WAIT 0xFF            ; C40C: 4E FF
 LC40E:
     TEST 0x08            ; C40E: 6B 08
     JPNZ LC58F           ; C410: 7C C5 8F ; <ABS 絶対アドレス>  ; エラー終了処理 (2)
-    LOOP 0x0C            ; C413: 2F 0C ; <REL 戻りバイト数>
+    LOOP LC408           ; C413: 2F 0C ; <REL 相対 (戻りバイト数はアセンブラが計算)>
     JP LC3A9             ; C415: 79 C3 A9 ; <ABS 絶対アドレス>  ; メインループ戻り口
 
 ; ------------------------------------------------------------
@@ -535,6 +540,7 @@ LC42F:
     EXAM                 ; C439: DB
     LP 0x00              ; C43A: 80
     EXAM                 ; C43B: DB
+LC43C:
     LIDP BEEP_BUF        ; C43C: 10 00 00 ; <ABS 絶対アドレス>  ; BEEP パターン書き込み先
     LIA 0x51             ; C43F: 02 51
     CAL ROM_PORTC_OUT    ; C441: FF B1 ; <ROM ページ内コール>  ; ROM: ポート C 出力 (BEEP)
@@ -542,7 +548,7 @@ LC42F:
     LIA 0x41             ; C444: 02 41
     CAL ROM_PORTC_OUT    ; C446: FF B1 ; <ROM ページ内コール>  ; ROM: ポート C 出力 (BEEP)
     FILD                 ; C448: 1F
-    LOOP 0x0E            ; C449: 2F 0E ; <REL 戻りバイト数>
+    LOOP LC43C           ; C449: 2F 0E ; <REL 相対 (戻りバイト数はアセンブラが計算)>
     JP LC3A9             ; C44B: 79 C3 A9 ; <ABS 絶対アドレス>  ; メインループ戻り口
 
 ; ------------------------------------------------------------

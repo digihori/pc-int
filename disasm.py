@@ -60,7 +60,7 @@ for op in [0x28,0x2A,0x2C,0x38,0x3A]: defs[op][1]=RELP
 for op in [0x29,0x2B,0x2D,0x2F,0x39,0x3B]: defs[op][1]=RELM
 defs[0x7A][1]=CASE1; defs[0x7A][2]='NEXT'
 for op in [0x28,0x29,0x2A,0x2B,0x38,0x39,0x3A,0x3B]: defs[op][2]='COND'
-for op in [0x2C,0x2D,0x79]: defs[op][2]='JUMP'
+for op in [0x2C,0x2D,0x79,0x2F]: defs[op][2]='JUMP'  # LOOP also branches (to a label)
 defs[0x78][2]='CALL'; defs[0x37][2]='RETURN'; defs[0x69][2]='TABLE'
 for op in range(0x7C,0x80): defs[op][2]='COND'
 for op in [0x72,0x73,0x76,0x77,0xD7]: defs[op]=["UNDOC",IMM,'NEXT',False]
@@ -90,7 +90,6 @@ def fmt(addr):
     enc=d[1]
     if enc==NONE: txt=d[0]
     elif enc==IMM: txt=f"{d[0]} 0x{operand:02X}"
-    elif d[0]=="LOOP": txt=f"LOOP 0x{operand:02X}"
     elif enc in (ADDR,RELP,RELM,PAGE): txt=f"{d[0]} 0x{target:04X}"
     elif enc==CASE1: txt=f"{d[0]} 0x{operand:06X}"
     elif enc==EMB: txt=f"{d[0]} 0x{operand:02X}"
@@ -122,7 +121,7 @@ while addr<=end:
 def marker(a, bs):
     d=defs.get(bs[0])
     if d is None: return ""
-    if d[0]=="LOOP": return " ; <REL 戻りバイト数>"
+    if d[0]=="LOOP": return " ; <REL 相対 (戻りバイト数はアセンブラが計算)>"
     if d[1] in (RELP,RELM): return " ; <REL 相対>"
     if d[1]==ADDR: return " ; <ABS 絶対アドレス>"
     if d[1]==PAGE: return " ; <ROM ページ内コール>"
