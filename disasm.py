@@ -189,24 +189,45 @@ def with_labels(source, t):
     if t is not None and t in label_targets:
         return re.sub(r'0x[0-9A-F]{4}', lab(t), source, count=1)
     return source
+# labels that fall inside an instruction are placed in the code body by
+# splitting the host instruction into DB chunks; only LC5D0 (outside the
+# program body) stays an EQU.
+mid_labels = {t for t in equ_targets if t != 0xC5D0}
 equ_lines = ["; --- ROM ルーチン (機種依存) ---"] \
   + [f"{ROM_NAMES[a]} EQU 0x{a:04X}  ; {ROM_COMMENTS[a]}" for a in sorted(ROM_NAMES)] \
   + ["; --- データアドレス (機種依存) ---"] \
   + [f"{DATA_NAMES[a]} EQU 0x{a:04X}  ; {DATA_COMMENTS[a]}" for a in sorted(DATA_NAMES)] \
-  + ["; --- コード内ラベル (オーバーラップ入口・自己書き換え位置) ---"] \
-  + [f"{lab(t)} EQU 0x{t:04X}" for t in equ_targets]
+  + ["; --- 範囲外ラベル ---", "LC5D0 EQU 0xC5D0  ; 拡張ルーチン入口 (本体の範囲外)"]
+
+def emit(a, source, bs, t):
+    """Return listing lines for one instruction, splitting into DB chunks
+    when a label falls inside it."""
+    interior = [a+i for i in range(1, len(bs)) if a+i in mid_labels]
+    if not interior:
+        lines_out = []
+        if a in label_targets: lines_out.append(f"{lab(a)}:")
+        lines_out.append(f"    {with_labels(source,t):<20} ; {a:04X}: "+" ".join(f"{b:02X}" for b in bs)+marker(a,bs))
+        return lines_out
+    lines_out = []
+    if a in label_targets: lines_out.append(f"{lab(a)}:")
+    bounds = [a]+interior+[a+len(bs)]
+    for k in range(len(bounds)-1):
+        s, e = bounds[k], bounds[k+1]
+        chunk = bs[s-a:e-a]
+        if k > 0: lines_out.append(f"{lab(s)}:")
+        note = f"  ; {with_labels(source,t)} を分割 (途中にラベル)" if k == 0 else ""
+        lines_out.append(f"    {'DB '+', '.join(f'0x{b:02X}' for b in chunk):<20} ; {s:04X}: "+" ".join(f"{b:02X}" for b in chunk)+note)
+    return lines_out
 
 out=[f"ORG 0x{start:04X}", legend]+equ_lines+[""]
 for a,source,bs,t in lines:
-    if a in label_targets: out.append(f"{lab(a)}:")
-    out.append(f"    {with_labels(source,t):<20} ; {a:04X}: "+" ".join(f"{b:02X}" for b in bs)+marker(a,bs))
+    out.extend(emit(a,source,bs,t))
 (Path(__file__).parent/"pc-int.asm").write_text("\n".join(out)+"\n")
 
 # Labeled listing for reading (same labeled content)
 out2=[f"; PC-1245 PC Interpreter - labeled listing", f"; range 0x{start:04X}-0x{end:04X} ({len(raw)} bytes)", legend]+equ_lines+[""]
 for a,source,bs,t in lines:
-    if a in label_targets: out2.append(f"{lab(a)}:")
-    out2.append(f"    {with_labels(source,t):<20} ; {a:04X}: "+" ".join(f"{b:02X}" for b in bs)+marker(a,bs))
+    out2.extend(emit(a,source,bs,t))
 (Path(__file__).parent/"pc-int-labeled.lst").write_text("\n".join(out2)+"\n")
 
 print(f"instructions={len(lines)} labeled targets={len(label_targets)} equ={len(equ_targets)}")
