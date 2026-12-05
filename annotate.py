@@ -10,9 +10,9 @@ pending_label = None
 for ln in lines:
     m = re.match(r'^(L[0-9A-F]{4}):$', ln)
     if m: pending_label = m.group(1); continue
-    m = re.match(r'^\s+(.*?)\s*; ([0-9A-F]{4}): ([0-9A-F ]+)$', ln)
+    m = re.match(r'^\s+(.*?)\s*; ([0-9A-F]{4}): ([0-9A-F ]+?)(?:\s*; (<[^>]+>.*))?$', ln)
     if m:
-        insns.append((int(m.group(2),16), pending_label, m.group(1).strip(), m.group(3).strip()))
+        insns.append((int(m.group(2),16), pending_label, m.group(1).strip(), m.group(3).strip(), m.group(4) or ""))
         pending_label = None
 
 BLOCKS = {
@@ -87,13 +87,14 @@ out.append("; 本体: 0xC200-0xC5CF (976 bytes)  SC61860")
 out.append("; 根拠: PiO 掲載記事の表1 (アドレス・マップ)、ユーザ提供の表2.4")
 out.append(";       (ROM ルーチン)、ANALYSIS.md の構造解析")
 out.append("; 推測を含むコメントには (推測) と付けた")
+out.append("; マーカー: <ABS>=絶対アドレス即値 (移植時に要変更), <REL>=相対 (即値はアドレスではない), <ROM>=ROM内アドレス")
 out.append("; ================================================================")
 out.append("ORG 0xC200")
 out.append("")
 
 # dispatch CPIA annotations: CPIA followed within 2 insns by conditional jump to a named block
 cpia_note = {}
-for i, (addr, label, text, b) in enumerate(insns):
+for i, (addr, label, text, b, mk) in enumerate(insns):
     m = re.match(r'CPIA 0x([0-9A-F]{2})', text)
     if m and 0xC300 <= addr <= 0xC370:
         for j in range(i+1, min(i+3, len(insns))):
@@ -105,7 +106,7 @@ for i, (addr, label, text, b) in enumerate(insns):
                     cpia_note[addr] = f"トークン 0x{m.group(1)} → {NAMES[tgt]}"
                 break
 
-for addr, label, text, b in insns:
+for addr, label, text, b, mk in insns:
     if addr in BLOCKS:
         title, note = BLOCKS[addr]
         out.append("")
@@ -129,6 +130,7 @@ for addr, label, text, b in insns:
     if addr in OVERRIDES: comment = OVERRIDES[addr]
     elif addr in cpia_note: comment = cpia_note[addr]
     line = f"    {text:<20} ; {addr:04X}: {b}"
+    if mk: line += f" ; {mk}"
     if comment: line += f"  ; {comment}"
     out.append(line)
 

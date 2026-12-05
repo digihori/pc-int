@@ -90,6 +90,7 @@ def fmt(addr):
     enc=d[1]
     if enc==NONE: txt=d[0]
     elif enc==IMM: txt=f"{d[0]} 0x{operand:02X}"
+    elif d[0]=="LOOP": txt=f"LOOP 0x{operand:02X}"
     elif enc in (ADDR,RELP,RELM,PAGE): txt=f"{d[0]} 0x{target:04X}"
     elif enc==CASE1: txt=f"{d[0]} 0x{operand:06X}"
     elif enc==EMB: txt=f"{d[0]} 0x{operand:02X}"
@@ -118,9 +119,19 @@ while addr<=end:
     if target is not None and d and d[2] in ('COND','JUMP','CALL','TABLE'): targets.setdefault(target,[]).append(addr)
     addr+=length
 
-out=[f"ORG 0x{start:04X}"]
+def marker(a, bs):
+    d=defs.get(bs[0])
+    if d is None: return ""
+    if d[0]=="LOOP": return " ; <REL 戻りバイト数>"
+    if d[1] in (RELP,RELM): return " ; <REL 相対>"
+    if d[1]==ADDR: return " ; <ABS 絶対アドレス>"
+    if d[1]==PAGE: return " ; <ROM ページ内コール>"
+    return ""
+
+out=[f"ORG 0x{start:04X}",
+     "; マーカー: <ABS>=絶対アドレス即値 (移植時に要変更), <REL>=相対 (即値はアドレスではない), <ROM>=ROM内アドレス"]
 for a,source,bs,t in lines:
-    out.append(f"{source:<20} ; {a:04X}: "+" ".join(f"{b:02X}" for b in bs))
+    out.append(f"{source:<20} ; {a:04X}: "+" ".join(f"{b:02X}" for b in bs)+marker(a,bs))
 (Path(__file__).parent/"pc-int.asm").write_text("\n".join(out)+"\n")
 
 # Labeled listing for reading
@@ -133,7 +144,7 @@ for a,source,bs,t in lines:
     # replace absolute target with label when target is an instruction boundary
     if t is not None and t in addrset and t in label_targets:
         s=re.sub(r'0x[0-9A-F]{4}', f"L{t:04X}", s, count=1)
-    out2.append(f"    {s:<20} ; {a:04X}: "+" ".join(f"{b:02X}" for b in bs))
+    out2.append(f"    {s:<20} ; {a:04X}: "+" ".join(f"{b:02X}" for b in bs)+marker(a,bs))
 (Path(__file__).parent/"pc-int-labeled.lst").write_text("\n".join(out2)+"\n")
 
 print(f"instructions={len(lines)} branch/call targets in range={len(label_targets)}")

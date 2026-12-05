@@ -1,29 +1,30 @@
 ORG 0xC200
+; マーカー: <ABS>=絶対アドレス即値 (移植時に要変更), <REL>=相対 (即値はアドレスではない), <ROM>=ROM内アドレス
 IX                   ; C200: 04
-CAL 0x11F9           ; C201: F1 F9
+CAL 0x11F9           ; C201: F1 F9 ; <ROM ページ内コール>
 LP 0x20              ; C203: A0
 LDM                  ; C204: 59
 PUSH                 ; C205: 34
 IY                   ; C206: 06
-LOOP 0xC206          ; C207: 2F 02
+LOOP 0x02            ; C207: 2F 02 ; <REL 戻りバイト数>
 DY                   ; C209: 07
 IXL                  ; C20A: 24
 CPIA 0x12            ; C20B: 67 12
-JRZP 0xC216          ; C20D: 38 08
+JRZP 0xC216          ; C20D: 38 08 ; <REL 相対>
 DECA                 ; C20F: 43
-JRCP 0xC2B7          ; C210: 3A A6
+JRCP 0xC2B7          ; C210: 3A A6 ; <REL 相対>
 INCA                 ; C212: 42
 IYS                  ; C213: 26
-JRM 0xC20A           ; C214: 2D 0B
-CAL 0x11C7           ; C216: F1 C7
-CAL 0x11AF           ; C218: F1 AF
-CAL 0x11D2           ; C21A: F1 D2
-JP 0xC3AA            ; C21C: 79 C3 AA
-CALL 0xC372          ; C21F: 78 C3 72
+JRM 0xC20A           ; C214: 2D 0B ; <REL 相対>
+CAL 0x11C7           ; C216: F1 C7 ; <ROM ページ内コール>
+CAL 0x11AF           ; C218: F1 AF ; <ROM ページ内コール>
+CAL 0x11D2           ; C21A: F1 D2 ; <ROM ページ内コール>
+JP 0xC3AA            ; C21C: 79 C3 AA ; <ABS 絶対アドレス>
+CALL 0xC372          ; C21F: 78 C3 72 ; <ABS 絶対アドレス>
 LP 0x20              ; C222: A0
 EXAM                 ; C223: DB
-JP 0xC3A9            ; C224: 79 C3 A9
-CALL 0xC520          ; C227: 78 C5 20
+JP 0xC3A9            ; C224: 79 C3 A9 ; <ABS 絶対アドレス>
+CALL 0xC520          ; C227: 78 C5 20 ; <ABS 絶対アドレス>
 LP 0x00              ; C22A: 80
 EXAM                 ; C22B: DB
 DECI                 ; C22C: 41
@@ -34,14 +35,14 @@ EXAB                 ; C231: DA
 SR                   ; C232: D2
 EXAB                 ; C233: DA
 SL                   ; C234: 5A
-JRNCM 0xC231         ; C235: 2B 05
+JRNCM 0xC231         ; C235: 2B 05 ; <REL 相対>
 LP 0x3D              ; C237: BD
 LDM                  ; C238: 59
 SWP                  ; C239: 58
 TEST 0x02            ; C23A: 6B 02
 INCA                 ; C23C: 42
 TEST 0x02            ; C23D: 6B 02
-JRZM 0xC23C          ; C23F: 39 04
+JRZM 0xC23C          ; C23F: 39 04 ; <REL 相対>
 ADM                  ; C241: 44
 LP 0x3C              ; C242: BC
 ADIM 0x71            ; C243: 70 71
@@ -55,11 +56,11 @@ ANMA                 ; C24B: 46
 EXAB                 ; C24C: DA
 LP 0x00              ; C24D: 80
 CPMA                 ; C24E: C7
-JRCM 0xC237          ; C24F: 3B 19
+JRCM 0xC237          ; C24F: 3B 19 ; <REL 相対>
 RTN                  ; C251: 37
 LIB 0xF7             ; C252: 03 F7
 LIA 0xFF             ; C254: 02 FF
-CAL 0x11EE           ; C256: F1 EE
+CAL 0x11EE           ; C256: F1 EE ; <ROM ページ内コール>
 LIA 0x01             ; C258: 02 01
 PUSH                 ; C25A: 34
 LIA 0x3B             ; C25B: 02 3B
@@ -70,83 +71,83 @@ LDD                  ; C260: 57
 LIB 0xFF             ; C261: 03 FF
 SBM                  ; C263: 45
 MVDM                 ; C264: 53
-LOOP 0xC25F          ; C265: 2F 07
+LOOP 0x07            ; C265: 2F 07 ; <REL 戻りバイト数>
 LP 0x06              ; C267: 86
 ADIM 0x04            ; C268: 70 04
-LOOP 0xC25B          ; C26A: 2F 10
-JRM 0xC21C           ; C26C: 2D 51
-CALL 0xC372          ; C26E: 78 C3 72
+LOOP 0x10            ; C26A: 2F 10 ; <REL 戻りバイト数>
+JRM 0xC21C           ; C26C: 2D 51 ; <REL 相対>
+CALL 0xC372          ; C26E: 78 C3 72 ; <ABS 絶対アドレス>
 PUSH                 ; C271: 34
 IX                   ; C272: 04
 DXL                  ; C273: 25
 LP 0x19              ; C274: 99
 EXAM                 ; C275: DB
-CALL 0xC372          ; C276: 78 C3 72
+CALL 0xC372          ; C276: 78 C3 72 ; <ABS 絶対アドレス>
 EXAB                 ; C279: DA
 POP                  ; C27A: 5B
 LP 0x03              ; C27B: 83
 CPMA                 ; C27C: C7
-JRCP 0xC285          ; C27D: 3A 07
-JRNZP 0xC289         ; C27F: 28 09
+JRCP 0xC285          ; C27D: 3A 07 ; <REL 相対>
+JRNZP 0xC289         ; C27F: 28 09 ; <REL 相対>
 LIA 0x00             ; C281: 02 00
-JRP 0xC28B           ; C283: 2C 07
+JRP 0xC28B           ; C283: 2C 07 ; <REL 相対>
 LIA 0xFF             ; C285: 02 FF
-JRP 0xC28B           ; C287: 2C 03
+JRP 0xC28B           ; C287: 2C 03 ; <REL 相対>
 LIA 0x01             ; C289: 02 01
 LP 0x19              ; C28B: 99
 CPIM 0x34            ; C28C: 63 34
-JRZP 0xC2A9          ; C28E: 38 1A
+JRZP 0xC2A9          ; C28E: 38 1A ; <REL 相対>
 CPIM 0x33            ; C290: 63 33
-JRNZP 0xC297         ; C292: 28 04
+JRNZP 0xC297         ; C292: 28 04 ; <REL 相対>
 DECA                 ; C294: 43
-JRP 0xC2A9           ; C295: 2C 13
+JRP 0xC2A9           ; C295: 2C 13 ; <REL 相対>
 CPIM 0x32            ; C297: 63 32
-JRNZP 0xC29E         ; C299: 28 04
+JRNZP 0xC29E         ; C299: 28 04 ; <REL 相対>
 INCA                 ; C29B: 42
-JRP 0xC2A9           ; C29C: 2C 0C
+JRP 0xC2A9           ; C29C: 2C 0C ; <REL 相対>
 CPIM 0x84            ; C29E: 63 84
-JPNZ 0xC584          ; C2A0: 7C C5 84
+JPNZ 0xC584          ; C2A0: 7C C5 84 ; <ABS 絶対アドレス>
 DECA                 ; C2A3: 43
-JPC 0xC4BD           ; C2A4: 7F C4 BD
-JRP 0xC2AD           ; C2A7: 2C 05
+JPC 0xC4BD           ; C2A4: 7F C4 BD ; <ABS 絶対アドレス>
+JRP 0xC2AD           ; C2A7: 2C 05 ; <REL 相対>
 DECA                 ; C2A9: 43
-JPNC 0xC4BD          ; C2AA: 7D C4 BD
+JPNC 0xC4BD          ; C2AA: 7D C4 BD ; <ABS 絶対アドレス>
 IX                   ; C2AD: 04
 DXL                  ; C2AE: 25
 CPIA 0x92            ; C2AF: 67 92
-JRZP 0xC2B4          ; C2B1: 38 02
+JRZP 0xC2B4          ; C2B1: 38 02 ; <REL 相対>
 DX                   ; C2B3: 05
-JP 0xC30E            ; C2B4: 79 C3 0E
-CAL 0x11C7           ; C2B7: F1 C7
-CAL 0x11AF           ; C2B9: F1 AF
-CAL 0x11D2           ; C2BB: F1 D2
-JP 0xC3A9            ; C2BD: 79 C3 A9
+JP 0xC30E            ; C2B4: 79 C3 0E ; <ABS 絶対アドレス>
+CAL 0x11C7           ; C2B7: F1 C7 ; <ROM ページ内コール>
+CAL 0x11AF           ; C2B9: F1 AF ; <ROM ページ内コール>
+CAL 0x11D2           ; C2BB: F1 D2 ; <ROM ページ内コール>
+JP 0xC3A9            ; C2BD: 79 C3 A9 ; <ABS 絶対アドレス>
 LP 0x20              ; C2C0: A0
 ANIM 0x00            ; C2C1: 60 00
 NOPW                 ; C2C3: 4D
-CALL 0xC2D0          ; C2C4: 78 C2 D0
-JP 0xC3AA            ; C2C7: 79 C3 AA
-LIDP 0xC6DA          ; C2CA: 10 C6 DA
+CALL 0xC2D0          ; C2C4: 78 C2 D0 ; <ABS 絶対アドレス>
+JP 0xC3AA            ; C2C7: 79 C3 AA ; <ABS 絶対アドレス>
+LIDP 0xC6DA          ; C2CA: 10 C6 DA ; <ABS 絶対アドレス>
 LIA 0x00             ; C2CD: 02 00
 STD                  ; C2CF: 52
 LIA 0x21             ; C2D0: 02 21
-JRP 0xC2D6           ; C2D2: 2C 03
+JRP 0xC2D6           ; C2D2: 2C 03 ; <REL 相対>
 LIA 0x00             ; C2D4: 02 00
 LII 0x20             ; C2D6: 00 20
-LIDP 0xC7B0          ; C2D8: 10 C7 B0
+LIDP 0xC7B0          ; C2D8: 10 C7 B0 ; <ABS 絶対アドレス>
 FILD                 ; C2DB: 1F
 RTN                  ; C2DC: 37
-CALL 0xC2D4          ; C2DD: 78 C2 D4
+CALL 0xC2D4          ; C2DD: 78 C2 D4 ; <ABS 絶対アドレス>
 LIA 0x58             ; C2E0: 02 58
 STR                  ; C2E2: 32
 RTN                  ; C2E3: 37
-LIDP 0xC6B1          ; C2E4: 10 C6 B1
+LIDP 0xC6B1          ; C2E4: 10 C6 B1 ; <ABS 絶対アドレス>
 LP 0x04              ; C2E7: 84
 LII 0x01             ; C2E8: 00 01
 EXWD                 ; C2EA: 19
 LP 0x15              ; C2EB: 95
 CPIM 0x10            ; C2EC: 63 10
-JRZP 0xC2F7          ; C2EE: 38 08
+JRZP 0xC2F7          ; C2EE: 38 08 ; <REL 相対>
 LIP 0x5A             ; C2F0: 12 5A
 SBIM 0xF5            ; C2F2: 71 F5
 INCP                 ; C2F4: 50
@@ -159,198 +160,198 @@ RTN                  ; C2FD: 37
 MVW                  ; C2FE: 08
 LIP 0xF1             ; C2FF: 12 F1
 LP 0x0F              ; C301: 8F
-CAL 0x11E0           ; C302: F1 E0
-CALL 0xC59A          ; C304: 78 C5 9A
+CAL 0x11E0           ; C302: F1 E0 ; <ROM ページ内コール>
+CALL 0xC59A          ; C304: 78 C5 9A ; <ABS 絶対アドレス>
 IXL                  ; C307: 24
 CPIA 0xFF            ; C308: 67 FF
-JPZ 0xC580           ; C30A: 7E C5 80
+JPZ 0xC580           ; C30A: 7E C5 80 ; <ABS 絶対アドレス>
 IX                   ; C30D: 04
 IXL                  ; C30E: 24
 TEST 0x08            ; C30F: 6B 08
-JPNZ 0xC58F          ; C311: 7C C5 8F
+JPNZ 0xC58F          ; C311: 7C C5 8F ; <ABS 絶対アドレス>
 CPIA 0xFF            ; C314: 67 FF
-JRZM 0xC30A          ; C316: 39 0D
+JRZM 0xC30A          ; C316: 39 0D ; <REL 相対>
 CPIA 0xD2            ; C318: 67 D2
-JRZM 0xC30E          ; C31A: 39 0D
+JRZM 0xC30E          ; C31A: 39 0D ; <REL 相対>
 CPIA 0x87            ; C31C: 67 87
-JRZM 0xC252          ; C31E: 39 CD
+JRZM 0xC252          ; C31E: 39 CD ; <REL 相対>
 CPIA 0xD0            ; C320: 67 D0
-JRZM 0xC26E          ; C322: 39 B5
+JRZM 0xC26E          ; C322: 39 B5 ; <REL 相対>
 CPIA 0xC1            ; C324: 67 C1
-JPZ 0xC200           ; C326: 7E C2 00
+JPZ 0xC200           ; C326: 7E C2 00 ; <ABS 絶対アドレス>
 CPIA 0xC9            ; C329: 67 C9
-JPZ 0xC21F           ; C32B: 7E C2 1F
+JPZ 0xC21F           ; C32B: 7E C2 1F ; <ABS 絶対アドレス>
 CPIA 0x86            ; C32E: 67 86
-JPZ 0xC4BD           ; C330: 7E C4 BD
+JPZ 0xC4BD           ; C330: 7E C4 BD ; <ABS 絶対アドレス>
 CPIA 0xD4            ; C333: 67 D4
-JRZM 0xC30A          ; C335: 39 2C
+JRZM 0xC30A          ; C335: 39 2C ; <REL 相対>
 CPIA 0xDB            ; C337: 67 DB
-JRZP 0xC42F          ; C339: 38 F5
+JRZP 0xC42F          ; C339: 38 F5 ; <REL 相対>
 CPIA 0x95            ; C33B: 67 95
-JRZP 0xC400          ; C33D: 38 C2
+JRZP 0xC400          ; C33D: 38 C2 ; <REL 相対>
 CPIA 0xC5            ; C33F: 67 C5
-JRZP 0xC425          ; C341: 38 E3
+JRZP 0xC425          ; C341: 38 E3 ; <REL 相対>
 CPIA 0xA1            ; C343: 67 A1
-JRZP 0xC418          ; C345: 38 D2
+JRZP 0xC418          ; C345: 38 D2 ; <REL 相対>
 CPIA 0xD7            ; C347: 67 D7
-JPZ 0xC47B           ; C349: 7E C4 7B
+JPZ 0xC47B           ; C349: 7E C4 7B ; <ABS 絶対アドレス>
 CPIA 0x12            ; C34C: 67 12
-JPZ 0xC4BD           ; C34E: 7E C4 BD
+JPZ 0xC4BD           ; C34E: 7E C4 BD ; <ABS 絶対アドレス>
 CPIA 0xD5            ; C351: 67 D5
-JPZ 0xC4C9           ; C353: 7E C4 C9
+JPZ 0xC4C9           ; C353: 7E C4 C9 ; <ABS 絶対アドレス>
 CPIA 0xD1            ; C356: 67 D1
-JPZ 0xC4D8           ; C358: 7E C4 D8
+JPZ 0xC4D8           ; C358: 7E C4 D8 ; <ABS 絶対アドレス>
 CPIA 0xD6            ; C35B: 67 D6
-JRZP 0xC44E          ; C35D: 38 F0
+JRZP 0xC44E          ; C35D: 38 F0 ; <REL 相対>
 CPIA 0xAC            ; C35F: 67 AC
-JRZP 0xC457          ; C361: 38 F5
+JRZP 0xC457          ; C361: 38 F5 ; <REL 相対>
 CPIA 0x89            ; C363: 67 89
-JRNZP 0xC370         ; C365: 28 0A
-CAL 0x11C7           ; C367: F1 C7
-CALL 0xC5D0          ; C369: 78 C5 D0
-CAL 0x11D2           ; C36C: F1 D2
-JRP 0xC3AA           ; C36E: 2C 3B
-JRP 0xC378           ; C370: 2C 07
-CALL 0xC500          ; C372: 78 C5 00
+JRNZP 0xC370         ; C365: 28 0A ; <REL 相対>
+CAL 0x11C7           ; C367: F1 C7 ; <ROM ページ内コール>
+CALL 0xC5D0          ; C369: 78 C5 D0 ; <ABS 絶対アドレス>
+CAL 0x11D2           ; C36C: F1 D2 ; <ROM ページ内コール>
+JRP 0xC3AA           ; C36E: 2C 3B ; <REL 相対>
+JRP 0xC378           ; C370: 2C 07 ; <REL 相対>
+CALL 0xC500          ; C372: 78 C5 00 ; <ABS 絶対アドレス>
 LP 0x10              ; C375: 90
 EXAM                 ; C376: DB
 RTN                  ; C377: 37
 CPIA 0x51            ; C378: 67 51
-JPC 0xC4F1           ; C37A: 7F C4 F1
+JPC 0xC4F1           ; C37A: 7F C4 F1 ; <ABS 絶対アドレス>
 CPIA 0x6B            ; C37D: 67 6B
-JPNC 0xC4F1          ; C37F: 7D C4 F1
+JPNC 0xC4F1          ; C37F: 7D C4 F1 ; <ABS 絶対アドレス>
 ADIA 0x35            ; C382: 74 35
 EXAB                 ; C384: DA
 IXL                  ; C385: 24
 CPIA 0x31            ; C386: 67 31
-JRNZP 0xC395         ; C388: 28 0C
-LIDP 0xC391          ; C38A: 10 C3 91
+JRNZP 0xC395         ; C388: 28 0C ; <REL 相対>
+LIDP 0xC391          ; C38A: 10 C3 91 ; <ABS 絶対アドレス>
 EXAB                 ; C38D: DA
 STD                  ; C38E: 52
-LIDP 0xC686          ; C38F: 10 C6 86
+LIDP 0xC686          ; C38F: 10 C6 86 ; <ABS 絶対アドレス>
 LDD                  ; C392: 57
 EXAB                 ; C393: DA
 IX                   ; C394: 04
 DX                   ; C395: 05
 IXL                  ; C396: 24
 CPIA 0x34            ; C397: 67 34
-JRZP 0xC39C          ; C399: 38 02
+JRZP 0xC39C          ; C399: 38 02 ; <REL 相対>
 DX                   ; C39B: 05
-LIDP 0xC3A6          ; C39C: 10 C3 A6
+LIDP 0xC3A6          ; C39C: 10 C3 A6 ; <ABS 絶対アドレス>
 EXAB                 ; C39F: DA
 STD                  ; C3A0: 52
-CALL 0xC500          ; C3A1: 78 C5 00
-LIDP 0xC688          ; C3A4: 10 C6 88
+CALL 0xC500          ; C3A1: 78 C5 00 ; <ABS 絶対アドレス>
+LIDP 0xC688          ; C3A4: 10 C6 88 ; <ABS 絶対アドレス>
 LP 0x10              ; C3A7: 90
 MVDM                 ; C3A8: 53
 DX                   ; C3A9: 05
 IXL                  ; C3AA: 24
 CPIA 0x1D            ; C3AB: 67 1D
-JPZ 0xC30E           ; C3AD: 7E C3 0E
+JPZ 0xC30E           ; C3AD: 7E C3 0E ; <ABS 絶対アドレス>
 DECA                 ; C3B0: 43
-JRCM 0xC307          ; C3B1: 3B AB
+JRCM 0xC307          ; C3B1: 3B AB ; <REL 相対>
 DX                   ; C3B3: 05
-JP 0xC30E            ; C3B4: 79 C3 0E
+JP 0xC30E            ; C3B4: 79 C3 0E ; <ABS 絶対アドレス>
 LII 0x67             ; C3B7: 00 67
-JRZM 0xC390          ; C3B9: 39 2A
+JRZM 0xC390          ; C3B9: 39 2A ; <REL 相対>
 DX                   ; C3BB: 05
 CPIA 0x35            ; C3BC: 67 35
-JRNCP 0xC3C1         ; C3BE: 2A 02
+JRNCP 0xC3C1         ; C3BE: 2A 02 ; <REL 相対>
 RTN                  ; C3C0: 37
 CPIA 0x35            ; C3C1: 67 35
-JRNZP 0xC3CD         ; C3C3: 28 09
-CALL 0xC520          ; C3C5: 78 C5 20
+JRNZP 0xC3CD         ; C3C3: 28 09 ; <REL 相対>
+CALL 0xC520          ; C3C5: 78 C5 20 ; <ABS 絶対アドレス>
 LP 0x10              ; C3C8: 90
 ADM                  ; C3C9: 44
-JP 0xC505            ; C3CA: 79 C5 05
+JP 0xC505            ; C3CA: 79 C5 05 ; <ABS 絶対アドレス>
 CPIA 0x36            ; C3CD: 67 36
-JRNZP 0xC3D9         ; C3CF: 28 09
-CALL 0xC520          ; C3D1: 78 C5 20
+JRNZP 0xC3D9         ; C3CF: 28 09 ; <REL 相対>
+CALL 0xC520          ; C3D1: 78 C5 20 ; <ABS 絶対アドレス>
 LP 0x10              ; C3D4: 90
 SBM                  ; C3D5: 45
-JP 0xC505            ; C3D6: 79 C5 05
+JP 0xC505            ; C3D6: 79 C5 05 ; <ABS 絶対アドレス>
 CPIA 0x37            ; C3D9: 67 37
-JRNZP 0xC3F1         ; C3DB: 28 15
-CALL 0xC520          ; C3DD: 78 C5 20
+JRNZP 0xC3F1         ; C3DB: 28 15 ; <REL 相対>
+CALL 0xC520          ; C3DD: 78 C5 20 ; <ABS 絶対アドレス>
 LP 0x10              ; C3E0: 90
 CPMA                 ; C3E1: C7
-JRNCP 0xC3E5         ; C3E2: 2A 02
+JRNCP 0xC3E5         ; C3E2: 2A 02 ; <REL 相対>
 EXAM                 ; C3E4: DB
 PUSH                 ; C3E5: 34
 LDM                  ; C3E6: 59
 ANIM 0x00            ; C3E7: 60 00
 NOPW                 ; C3E9: 4D
 ADM                  ; C3EA: 44
-LOOP 0xC3EA          ; C3EB: 2F 02
+LOOP 0x02            ; C3EB: 2F 02 ; <REL 戻りバイト数>
 SBM                  ; C3ED: 45
-JP 0xC505            ; C3EE: 79 C5 05
-CALL 0xC4A0          ; C3F1: 78 C4 A0
+JP 0xC505            ; C3EE: 79 C5 05 ; <ABS 絶対アドレス>
+CALL 0xC4A0          ; C3F1: 78 C4 A0 ; <ABS 絶対アドレス>
 LIB 0x00             ; C3F4: 03 00
 LP 0x10              ; C3F6: 90
 INCB                 ; C3F7: C2
 SBM                  ; C3F8: 45
-JRNCM 0xC3F7         ; C3F9: 2B 03
+JRNCM 0xC3F7         ; C3F9: 2B 03 ; <REL 相対>
 DECB                 ; C3FB: C3
 EXAB                 ; C3FC: DA
-JP 0xC503            ; C3FD: 79 C5 03
-CALL 0xC372          ; C400: 78 C3 72
+JP 0xC503            ; C3FD: 79 C5 03 ; <ABS 絶対アドレス>
+CALL 0xC372          ; C400: 78 C3 72 ; <ABS 絶対アドレス>
 PUSH                 ; C403: 34
 CPIA 0x00            ; C404: 67 00
-JRZP 0xC40E          ; C406: 38 07
+JRZP 0xC40E          ; C406: 38 07 ; <REL 相対>
 WAIT 0xC8            ; C408: 4E C8
 WAIT 0xFF            ; C40A: 4E FF
 WAIT 0xFF            ; C40C: 4E FF
 TEST 0x08            ; C40E: 6B 08
-JPNZ 0xC58F          ; C410: 7C C5 8F
-LOOP 0xC408          ; C413: 2F 0C
-JP 0xC3A9            ; C415: 79 C3 A9
-LIDP 0xF800          ; C418: 10 F8 00
+JPNZ 0xC58F          ; C410: 7C C5 8F ; <ABS 絶対アドレス>
+LOOP 0x0C            ; C413: 2F 0C ; <REL 戻りバイト数>
+JP 0xC3A9            ; C415: 79 C3 A9 ; <ABS 絶対アドレス>
+LIDP 0xF800          ; C418: 10 F8 00 ; <ABS 絶対アドレス>
 LDPC                 ; C41B: 56
 LII 0x3B             ; C41C: 00 3B
 FILD                 ; C41E: 1F
 LIDL 0x40            ; C41F: 11 40
 FILD                 ; C421: 1F
-JP 0xC2C0            ; C422: 79 C2 C0
-LIDP 0xC600          ; C425: 10 C6 00
+JP 0xC2C0            ; C422: 79 C2 C0 ; <ABS 絶対アドレス>
+LIDP 0xC600          ; C425: 10 C6 00 ; <ABS 絶対アドレス>
 LDPC                 ; C428: 56
 LII 0x9F             ; C429: 00 9F
 FILD                 ; C42B: 1F
-JP 0xC3AA            ; C42C: 79 C3 AA
-CALL 0xC372          ; C42F: 78 C3 72
+JP 0xC3AA            ; C42C: 79 C3 AA ; <ABS 絶対アドレス>
+CALL 0xC372          ; C42F: 78 C3 72 ; <ABS 絶対アドレス>
 LP 0x12              ; C432: 92
 EXAM                 ; C433: DB
-CALL 0xC372          ; C434: 78 C3 72
+CALL 0xC372          ; C434: 78 C3 72 ; <ABS 絶対アドレス>
 PUSH                 ; C437: 34
 LP 0x12              ; C438: 92
 EXAM                 ; C439: DB
 LP 0x00              ; C43A: 80
 EXAM                 ; C43B: DB
-LIDP 0x0000          ; C43C: 10 00 00
+LIDP 0x0000          ; C43C: 10 00 00 ; <ABS 絶対アドレス>
 LIA 0x51             ; C43F: 02 51
-CAL 0x1FB1           ; C441: FF B1
+CAL 0x1FB1           ; C441: FF B1 ; <ROM ページ内コール>
 FILD                 ; C443: 1F
 LIA 0x41             ; C444: 02 41
-CAL 0x1FB1           ; C446: FF B1
+CAL 0x1FB1           ; C446: FF B1 ; <ROM ページ内コール>
 FILD                 ; C448: 1F
-LOOP 0xC43C          ; C449: 2F 0E
-JP 0xC3A9            ; C44B: 79 C3 A9
-CAL 0x11C7           ; C44E: F1 C7
-CAL 0x1D0D           ; C450: FD 0D
-CAL 0x11D2           ; C452: F1 D2
-JP 0xC3AA            ; C454: 79 C3 AA
-CALL 0xC372          ; C457: 78 C3 72
+LOOP 0x0E            ; C449: 2F 0E ; <REL 戻りバイト数>
+JP 0xC3A9            ; C44B: 79 C3 A9 ; <ABS 絶対アドレス>
+CAL 0x11C7           ; C44E: F1 C7 ; <ROM ページ内コール>
+CAL 0x1D0D           ; C450: FD 0D ; <ROM ページ内コール>
+CAL 0x11D2           ; C452: F1 D2 ; <ROM ページ内コール>
+JP 0xC3AA            ; C454: 79 C3 AA ; <ABS 絶対アドレス>
+CALL 0xC372          ; C457: 78 C3 72 ; <ABS 絶対アドレス>
 LP 0x12              ; C45A: 92
 EXAM                 ; C45B: DB
 LDM                  ; C45C: 59
 CPIA 0x3C            ; C45D: 67 3C
-JRCP 0xC466          ; C45F: 3A 06
+JRCP 0xC466          ; C45F: 3A 06 ; <REL 相対>
 LP 0x03              ; C461: 83
 LIB 0xB7             ; C462: 03 B7
 SBM                  ; C464: 45
 EXAB                 ; C465: DA
 LIB 0xF8             ; C466: 03 F8
-CAL 0x11F5           ; C468: F1 F5
-CALL 0xC500          ; C46A: 78 C5 00
+CAL 0x11F5           ; C468: F1 F5 ; <ROM ページ内コール>
+CALL 0xC500          ; C46A: 78 C5 00 ; <ABS 絶対アドレス>
 IY                   ; C46D: 06
 MVDM                 ; C46E: 53
 LP 0x12              ; C46F: 92
@@ -358,72 +359,72 @@ ADIM 0x01            ; C470: 70 01
 IX                   ; C472: 04
 DXL                  ; C473: 25
 CPIA 0x1B            ; C474: 67 1B
-JRZM 0xC45C          ; C476: 39 1B
-JP 0xC3A9            ; C478: 79 C3 A9
-CALL 0xC500          ; C47B: 78 C5 00
-CAL 0x11C7           ; C47E: F1 C7
-CAL 0x118F           ; C480: F1 8F
+JRZM 0xC45C          ; C476: 39 1B ; <REL 相対>
+JP 0xC3A9            ; C478: 79 C3 A9 ; <ABS 絶対アドレス>
+CALL 0xC500          ; C47B: 78 C5 00 ; <ABS 絶対アドレス>
+CAL 0x11C7           ; C47E: F1 C7 ; <ROM ページ内コール>
+CAL 0x118F           ; C480: F1 8F ; <ROM ページ内コール>
 LP 0x10              ; C482: 90
-JRP 0xC489           ; C483: 2C 05
+JRP 0xC489           ; C483: 2C 05 ; <REL 相対>
 IXL                  ; C485: 24
 DECA                 ; C486: 43
-JRNCM 0xC485         ; C487: 2B 03
+JRNCM 0xC485         ; C487: 2B 03 ; <REL 相対>
 IXL                  ; C489: 24
 CPIA 0xFF            ; C48A: 67 FF
-JRZP 0xC497          ; C48C: 38 0A
+JRZP 0xC497          ; C48C: 38 0A ; <REL 相対>
 IXL                  ; C48E: 24
 CPMA                 ; C48F: C7
-JRNZM 0xC485         ; C490: 29 0C
+JRNZM 0xC485         ; C490: 29 0C ; <REL 相対>
 POP                  ; C492: 5B
 POP                  ; C493: 5B
-JP 0xC30E            ; C494: 79 C3 0E
-CAL 0x11D2           ; C497: F1 D2
+JP 0xC30E            ; C494: 79 C3 0E ; <ABS 絶対アドレス>
+CAL 0x11D2           ; C497: F1 D2 ; <ROM ページ内コール>
 LIA 0x04             ; C499: 02 04
 LP 0x14              ; C49B: 94
 EXAM                 ; C49C: DB
-JP 0xC584            ; C49D: 79 C5 84
-CALL 0xC520          ; C4A0: 78 C5 20
+JP 0xC584            ; C49D: 79 C5 84 ; <ABS 絶対アドレス>
+CALL 0xC520          ; C4A0: 78 C5 20 ; <ABS 絶対アドレス>
 CPIA 0x00            ; C4A3: 67 00
-JRZP 0xC4F8          ; C4A5: 38 52
+JRZP 0xC4F8          ; C4A5: 38 52 ; <REL 相対>
 RTN                  ; C4A7: 37
-CALL 0xC520          ; C4A8: 78 C5 20
+CALL 0xC520          ; C4A8: 78 C5 20 ; <ABS 絶対アドレス>
 CPIA 0x3C            ; C4AB: 67 3C
-JRCP 0xC4B4          ; C4AD: 3A 06
+JRCP 0xC4B4          ; C4AD: 3A 06 ; <REL 相対>
 LP 0x03              ; C4AF: 83
 LIB 0xB7             ; C4B0: 03 B7
 SBM                  ; C4B2: 45
 EXAB                 ; C4B3: DA
-LIDP 0xC4BA          ; C4B4: 10 C4 BA
+LIDP 0xC4BA          ; C4B4: 10 C4 BA ; <ABS 絶対アドレス>
 STD                  ; C4B7: 52
-LIDP 0xF83B          ; C4B8: 10 F8 3B
+LIDP 0xF83B          ; C4B8: 10 F8 3B ; <ABS 絶対アドレス>
 LDD                  ; C4BB: 57
 RTN                  ; C4BC: 37
 IXL                  ; C4BD: 24
 CPIA 0x86            ; C4BE: 67 86
-JRZP 0xC4C6          ; C4C0: 38 05
+JRZP 0xC4C6          ; C4C0: 38 05 ; <REL 相対>
 DECA                 ; C4C2: 43
-JRNCM 0xC4BD         ; C4C3: 2B 07
+JRNCM 0xC4BD         ; C4C3: 2B 07 ; <REL 相対>
 DX                   ; C4C5: 05
-JP 0xC3AA            ; C4C6: 79 C3 AA
+JP 0xC3AA            ; C4C6: 79 C3 AA ; <ABS 絶対アドレス>
 LP 0x1E              ; C4C9: 9E
 LDM                  ; C4CA: 59
 DECA                 ; C4CB: 43
-JRNCP 0xC4D3         ; C4CC: 2A 06
+JRNCP 0xC4D3         ; C4CC: 2A 06 ; <REL 相対>
 INCA                 ; C4CE: 42
 EXAM                 ; C4CF: DB
-JP 0xC3AA            ; C4D0: 79 C3 AA
+JP 0xC3AA            ; C4D0: 79 C3 AA ; <ABS 絶対アドレス>
 EXAM                 ; C4D3: DB
-CAL 0x1899           ; C4D4: F8 99
-JRP 0xC4E3           ; C4D6: 2C 0C
-CALL 0xC372          ; C4D8: 78 C3 72
+CAL 0x1899           ; C4D4: F8 99 ; <ROM ページ内コール>
+JRP 0xC4E3           ; C4D6: 2C 0C ; <REL 相対>
+CALL 0xC372          ; C4D8: 78 C3 72 ; <ABS 絶対アドレス>
 LP 0x1E              ; C4DB: 9E
 EXAM                 ; C4DC: DB
 LP 0x1C              ; C4DD: 9C
 LIQ 0x04             ; C4DE: 13 04
 LII 0x01             ; C4E0: 00 01
 MVW                  ; C4E2: 08
-JP 0xC3A9            ; C4E3: 79 C3 A9
-CALL 0xC2CA          ; C4E6: 78 C2 CA
+JP 0xC3A9            ; C4E3: 79 C3 A9 ; <ABS 絶対アドレス>
+CALL 0xC2CA          ; C4E6: 78 C2 CA ; <ABS 絶対アドレス>
 LIA 0x00             ; C4E9: 02 00
 LP 0x1E              ; C4EB: 9E
 EXAM                 ; C4EC: DB
@@ -432,82 +433,82 @@ LII 0x00             ; C4EE: 00 00
 LII 0x02             ; C4F0: 00 02
 LIJ 0x94             ; C4F2: 01 94
 EXAM                 ; C4F4: DB
-JP 0xC584            ; C4F5: 79 C5 84
+JP 0xC584            ; C4F5: 79 C5 84 ; <ABS 絶対アドレス>
 LIA 0x02             ; C4F8: 02 02
-JP 0xC4F3            ; C4FA: 79 C4 F3
+JP 0xC4F3            ; C4FA: 79 C4 F3 ; <ABS 絶対アドレス>
 LIA 0x01             ; C4FD: 02 01
 RTN                  ; C4FF: 37
-CALL 0xC520          ; C500: 78 C5 20
+CALL 0xC520          ; C500: 78 C5 20 ; <ABS 絶対アドレス>
 LP 0x10              ; C503: 90
 EXAM                 ; C504: DB
 IXL                  ; C505: 24
 CPIA 0x81            ; C506: 67 81
-JRNZP 0xC511         ; C508: 28 08
-CALL 0xC520          ; C50A: 78 C5 20
+JRNZP 0xC511         ; C508: 28 08 ; <REL 相対>
+CALL 0xC520          ; C50A: 78 C5 20 ; <ABS 絶対アドレス>
 LP 0x10              ; C50D: 90
 ANMA                 ; C50E: 46
-JRM 0xC505           ; C50F: 2D 0B
+JRM 0xC505           ; C50F: 2D 0B ; <REL 相対>
 CPIA 0x85            ; C511: 67 85
-JRNZP 0xC51C         ; C513: 28 08
-CALL 0xC520          ; C515: 78 C5 20
+JRNZP 0xC51C         ; C513: 28 08 ; <REL 相対>
+CALL 0xC520          ; C515: 78 C5 20 ; <ABS 絶対アドレス>
 LP 0x10              ; C518: 90
 ORMA                 ; C519: 47
-JRM 0xC505           ; C51A: 2D 16
-JP 0xC3B8            ; C51C: 79 C3 B8
+JRM 0xC505           ; C51A: 2D 16 ; <REL 相対>
+JP 0xC3B8            ; C51C: 79 C3 B8 ; <ABS 絶対アドレス>
 LII 0x24             ; C51F: 00 24
 CPIA 0xAF            ; C521: 67 AF
-JPZ 0xC4A8           ; C523: 7E C4 A8
+JPZ 0xC4A8           ; C523: 7E C4 A8 ; <ABS 絶対アドレス>
 CPIA 0xAE            ; C526: 67 AE
-JPZ 0xC227           ; C528: 7E C2 27
+JPZ 0xC227           ; C528: 7E C2 27 ; <ABS 絶対アドレス>
 DX                   ; C52B: 05
 IXL                  ; C52C: 24
 CPIA 0x8A            ; C52D: 67 8A
-JRNZP 0xC53C         ; C52F: 28 0C
-CAL 0x11C7           ; C531: F1 C7
-CAL 0x1F44           ; C533: FF 44
+JRNZP 0xC53C         ; C52F: 28 0C ; <REL 相対>
+CAL 0x11C7           ; C531: F1 C7 ; <ROM ページ内コール>
+CAL 0x1F44           ; C533: FF 44 ; <ROM ページ内コール>
 LP 0x10              ; C535: 90
 EXAM                 ; C536: DB
-CAL 0x11D2           ; C537: F1 D2
+CAL 0x11D2           ; C537: F1 D2 ; <ROM ページ内コール>
 LP 0x10              ; C539: 90
 EXAM                 ; C53A: DB
 RTN                  ; C53B: 37
 CPIA 0x12            ; C53C: 67 12
-JRNZP 0xC543         ; C53E: 28 04
+JRNZP 0xC543         ; C53E: 28 04 ; <REL 相対>
 IXL                  ; C540: 24
 IX                   ; C541: 04
 RTN                  ; C542: 37
 CPIA 0x4B            ; C543: 67 4B
-JRZM 0xC4FD          ; C545: 39 49
+JRZM 0xC4FD          ; C545: 39 49 ; <REL 相対>
 CPIA 0x1F            ; C547: 67 1F
-JRZP 0xC54C          ; C549: 38 02
+JRZP 0xC54C          ; C549: 38 02 ; <REL 相対>
 DX                   ; C54B: 05
-JP 0xC5A0            ; C54C: 79 C5 A0
+JP 0xC5A0            ; C54C: 79 C5 A0 ; <ABS 絶対アドレス>
 LII 0x04             ; C54F: 00 04
 IXL                  ; C551: 24
 CPIA 0x31            ; C552: 67 31
-JPZ 0xC56F           ; C554: 7E C5 6F
+JPZ 0xC56F           ; C554: 7E C5 6F ; <ABS 絶対アドレス>
 DX                   ; C557: 05
 EXAM                 ; C558: DB
 RTN                  ; C559: 37
-CALL 0xC540          ; C55A: 78 C5 40
+CALL 0xC540          ; C55A: 78 C5 40 ; <ABS 絶対アドレス>
 LP 0x10              ; C55D: 90
 EXAM                 ; C55E: DB
 RTN                  ; C55F: 37
 DXL                  ; C560: 25
 SBIA 0x51            ; C561: 75 51
-JPC 0xC4F1           ; C563: 7F C4 F1
+JPC 0xC4F1           ; C563: 7F C4 F1 ; <ABS 絶対アドレス>
 CPIA 0x1A            ; C566: 67 1A
-JPNC 0xC4F1          ; C568: 7D C4 F1
+JPNC 0xC4F1          ; C568: 7D C4 F1 ; <ABS 絶対アドレス>
 LP 0x20              ; C56B: A0
 EXAM                 ; C56C: DB
 ADIM 0x86            ; C56D: 70 86
-LIDP 0xC575          ; C56F: 10 C5 75
+LIDP 0xC575          ; C56F: 10 C5 75 ; <ABS 絶対アドレス>
 MVDM                 ; C572: 53
-LIDP 0xC688          ; C573: 10 C6 88
+LIDP 0xC688          ; C573: 10 C6 88 ; <ABS 絶対アドレス>
 MVMD                 ; C576: 55
 IXL                  ; C577: 24
 CPIA 0x31            ; C578: 67 31
-JRZM 0xC56F          ; C57A: 39 0C
+JRZM 0xC56F          ; C57A: 39 0C ; <REL 相対>
 DX                   ; C57C: 05
 EXAM                 ; C57D: DB
 RTN                  ; C57E: 37
@@ -515,7 +516,7 @@ LII 0x79             ; C57F: 00 79
 INCB                 ; C581: C2
 OUTB                 ; C582: DD
 RTN                  ; C583: 37
-CALL 0xC2E4          ; C584: 78 C2 E4
+CALL 0xC2E4          ; C584: 78 C2 E4 ; <ABS 絶対アドレス>
 LIA 0x58             ; C587: 02 58
 STR                  ; C589: 32
 POP                  ; C58A: 5B
@@ -523,7 +524,7 @@ INCA                 ; C58B: 42
 PUSH                 ; C58C: 34
 SC                   ; C58D: D0
 RTN                  ; C58E: 37
-CALL 0xC2E4          ; C58F: 78 C2 E4
+CALL 0xC2E4          ; C58F: 78 C2 E4 ; <ABS 絶対アドレス>
 LIA 0x58             ; C592: 02 58
 STR                  ; C594: 32
 LP 0x15              ; C595: 95
@@ -532,30 +533,30 @@ EXAM                 ; C598: DB
 RTN                  ; C599: 37
 LP 0x1E              ; C59A: 9E
 ANIM 0x00            ; C59B: 60 00
-JP 0xC2CA            ; C59D: 79 C2 CA
+JP 0xC2CA            ; C59D: 79 C2 CA ; <ABS 絶対アドレス>
 IX                   ; C5A0: 04
 IXL                  ; C5A1: 24
 CPIA 0x57            ; C5A2: 67 57
-JRNCP 0xC5CD         ; C5A4: 2A 28
+JRNCP 0xC5CD         ; C5A4: 2A 28 ; <REL 相対>
 CPIA 0x40            ; C5A6: 67 40
-JRCP 0xC5CD          ; C5A8: 3A 24
+JRCP 0xC5CD          ; C5A8: 3A 24 ; <REL 相対>
 SBIA 0x40            ; C5AA: 75 40
 CPIA 0x0A            ; C5AC: 67 0A
-JRCP 0xC5B2          ; C5AE: 3A 03
+JRCP 0xC5B2          ; C5AE: 3A 03 ; <REL 相対>
 SBIA 0x07            ; C5B0: 75 07
 LP 0x20              ; C5B2: A0
 EXAM                 ; C5B3: DB
 DXL                  ; C5B4: 25
 CPIA 0x57            ; C5B5: 67 57
-JPNC 0xC4F1          ; C5B7: 7D C4 F1
+JPNC 0xC4F1          ; C5B7: 7D C4 F1 ; <ABS 絶対アドレス>
 NOPW                 ; C5BA: 4D
 CPIA 0x40            ; C5BB: 67 40
-JPC 0xC4F1           ; C5BD: 7F C4 F1
+JPC 0xC4F1           ; C5BD: 7F C4 F1 ; <ABS 絶対アドレス>
 SBIA 0x40            ; C5C0: 75 40
 CPIA 0x0A            ; C5C2: 67 0A
-JRCP 0xC5C8          ; C5C4: 3A 03
+JRCP 0xC5C8          ; C5C4: 3A 03 ; <REL 相対>
 SBIA 0x07            ; C5C6: 75 07
 SWP                  ; C5C8: 58
 ADM                  ; C5C9: 44
-JP 0xC550            ; C5CA: 79 C5 50
-JP 0xC560            ; C5CD: 79 C5 60
+JP 0xC550            ; C5CA: 79 C5 50 ; <ABS 絶対アドレス>
+JP 0xC560            ; C5CD: 79 C5 60 ; <ABS 絶対アドレス>
