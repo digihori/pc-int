@@ -128,28 +128,30 @@ def marker(a, bs):
     if d[1]==PAGE: return " ; <ROM ページ内コール>"
     return ""
 
-out=[f"ORG 0x{start:04X}",
-     "; マーカー: <ABS>=絶対アドレス即値 (移植時に要変更), <REL>=相対 (即値はアドレスではない), <ROM>=ROM内アドレス"]
+legend="; マーカー: <ABS>=絶対アドレス即値 (移植時に要変更), <REL>=相対 (即値はアドレスではない), <ROM>=ROM内アドレス"
+addrset={a for a,_,_,_ in lines}
+# label every in-range branch/call target plus the expansion entry C5D0.
+# CAL (ROM) targets stay numeric.
+label_targets={t for t in targets if start<=t<=end} | {0xC5D0}
+equ_targets=sorted(t for t in label_targets if t not in addrset)
+def lab(t): return f"L{t:04X}"
+def with_labels(source, t):
+    if t is not None and t in label_targets:
+        return re.sub(r'0x[0-9A-F]{4}', lab(t), source, count=1)
+    return source
+equ_lines=[f"{lab(t)} EQU 0x{t:04X}  ; オーバーラップ入口または範囲外のため EQU で定義" for t in equ_targets]
+
+out=[f"ORG 0x{start:04X}", legend]+equ_lines+[""]
 for a,source,bs,t in lines:
-    out.append(f"{source:<20} ; {a:04X}: "+" ".join(f"{b:02X}" for b in bs)+marker(a,bs))
+    if a in label_targets: out.append(f"{lab(a)}:")
+    out.append(f"    {with_labels(source,t):<20} ; {a:04X}: "+" ".join(f"{b:02X}" for b in bs)+marker(a,bs))
 (Path(__file__).parent/"pc-int.asm").write_text("\n".join(out)+"\n")
 
-# Labeled listing for reading
-label_targets={t for t in targets if start<=t<=end}
-out2=[f"; PC-1245 PC Interpreter - labeled listing", f"; range 0x{start:04X}-0x{end:04X} ({len(raw)} bytes)", ""]
-addrset={a for a,_,_,_ in lines}
+# Labeled listing for reading (same labeled content)
+out2=[f"; PC-1245 PC Interpreter - labeled listing", f"; range 0x{start:04X}-0x{end:04X} ({len(raw)} bytes)", legend]+equ_lines+[""]
 for a,source,bs,t in lines:
-    if a in label_targets: out2.append(f"L{a:04X}:")
-    s=source
-    # replace absolute target with label when target is an instruction boundary
-    if t is not None and t in addrset and t in label_targets:
-        s=re.sub(r'0x[0-9A-F]{4}', f"L{t:04X}", s, count=1)
-    out2.append(f"    {s:<20} ; {a:04X}: "+" ".join(f"{b:02X}" for b in bs)+marker(a,bs))
+    if a in label_targets: out2.append(f"{lab(a)}:")
+    out2.append(f"    {with_labels(source,t):<20} ; {a:04X}: "+" ".join(f"{b:02X}" for b in bs)+marker(a,bs))
 (Path(__file__).parent/"pc-int-labeled.lst").write_text("\n".join(out2)+"\n")
 
-print(f"instructions={len(lines)} branch/call targets in range={len(label_targets)}")
-from collections import Counter
-print(Counter(defs[b[0]][0] if b[0] in defs else 'DB' for _,_,b,_ in [(a,s,bs,t) for a,s,bs,t in lines]).most_common(12))
-# external targets
-ext=sorted({t for t in targets if not (start<=t<=end)})
-print("external targets:", " ".join(f"{t:04X}" for t in ext))
+print(f"instructions={len(lines)} labeled targets={len(label_targets)} equ={len(equ_targets)}")

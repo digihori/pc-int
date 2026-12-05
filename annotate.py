@@ -90,6 +90,8 @@ out.append("; 推測を含むコメントには (推測) と付けた")
 out.append("; マーカー: <ABS>=絶対アドレス即値 (移植時に要変更), <REL>=相対 (即値はアドレスではない), <ROM>=ROM内アドレス")
 out.append("; ================================================================")
 out.append("ORG 0xC200")
+for ln in lines:
+    if " EQU " in ln: out.append(ln)
 out.append("")
 
 # dispatch CPIA annotations: CPIA followed within 2 insns by conditional jump to a named block
@@ -99,9 +101,9 @@ for i, (addr, label, text, b, mk) in enumerate(insns):
     if m and 0xC300 <= addr <= 0xC370:
         for j in range(i+1, min(i+3, len(insns))):
             t2 = insns[j][2]
-            m2 = re.match(r'(?:JRZP|JRNZP|JRCP|JRNCP|JRZM|JRNZM|JPZ|JPC|JPNC|JPNZ|JRP|JP) (?:L)?(0x)?([0-9A-F]{4})', t2)
+            m2 = re.match(r'(?:JRZP|JRNZP|JRCP|JRNCP|JRZM|JRNZM|JPZ|JPC|JPNC|JPNZ|JRP|JP) (?:0x|L)([0-9A-F]{4})', t2)
             if m2:
-                tgt = int(m2.group(2), 16)
+                tgt = int(m2.group(1), 16)
                 if tgt in NAMES:
                     cpia_note[addr] = f"トークン 0x{m.group(1)} → {NAMES[tgt]}"
                 break
@@ -118,9 +120,9 @@ for addr, label, text, b, mk in insns:
     comment = ""
     m = re.match(r'CAL (0x[0-9A-F]{4})', text)
     if m and int(m.group(1),16) in ROM: comment = ROM[int(m.group(1),16)]
-    m = re.match(r'(CALL|JP|JPZ|JPC|JPNC|JPNZ) (?:L)?(0x)?([0-9A-F]{4})', text)
-    if m and int(m.group(3),16) in NAMES and int(m.group(3),16) != addr:
-        comment = NAMES[int(m.group(3),16)]
+    m = re.match(r'(CALL|JP|JPZ|JPC|JPNC|JPNZ) (?:0x|L)([0-9A-F]{4})', text)
+    if m and int(m.group(2),16) in NAMES and int(m.group(2),16) != addr:
+        comment = NAMES[int(m.group(2),16)]
     OVERRIDES = {
         0xC314: "終端コード 0xFF の判定（C30A 側の終了判定へ）",
         0xC318: "トークン 0xD2 → 読み飛ばしてディスパッチ先頭へ",
