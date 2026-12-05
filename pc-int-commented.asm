@@ -7,14 +7,39 @@
 ; マーカー: <ABS>=絶対アドレス即値 (移植時に要変更), <REL>=相対 (即値はアドレスではない), <ROM>=ROM内アドレス
 ; ================================================================
 ORG 0xC200
-LC390 EQU 0xC390  ; オーバーラップ入口または範囲外のため EQU で定義
-LC3B8 EQU 0xC3B8  ; オーバーラップ入口または範囲外のため EQU で定義
-LC4F1 EQU 0xC4F1  ; オーバーラップ入口または範囲外のため EQU で定義
-LC4F3 EQU 0xC4F3  ; オーバーラップ入口または範囲外のため EQU で定義
-LC520 EQU 0xC520  ; オーバーラップ入口または範囲外のため EQU で定義
-LC550 EQU 0xC550  ; オーバーラップ入口または範囲外のため EQU で定義
-LC580 EQU 0xC580  ; オーバーラップ入口または範囲外のため EQU で定義
-LC5D0 EQU 0xC5D0  ; オーバーラップ入口または範囲外のため EQU で定義
+ROM_GET_TOP EQU 0x118F  ; プログラム先頭取得 X←(C6E1)
+ROM_PRINT EQU 0x11AF  ; PRINT表示 (BASIC ROM 44FB)
+ROM_PUSH_X EQU 0x11C7  ; X退避
+ROM_POP_X EQU 0x11D2  ; X復帰
+ROM_PORTC_INIT EQU 0x11E0  ; ポートC初期化
+ROM_SETY_BA EQU 0x11EE  ; Y←BA (DEG/SQR用)
+ROM_SETY_BA1 EQU 0x11F5  ; Y←BA-1 (DEG/SQR用)
+ROM_SETY_TXT EQU 0x11F9  ; Y←テキストバッファ-1
+ROM_NEXT_RET EQU 0x1899  ; X←(1C,1D) NEXTの戻り
+ROM_KEY_WAIT EQU 0x1D0D  ; キー待ち (STOP)
+ROM_INKEY EQU 0x1F44  ; INKEY$キースキャン
+ROM_PORTC_OUT EQU 0x1FB1  ; ポートC出力 (BEEP)
+BEEP_BUF EQU 0x0000  ; BEEPのパターン書き込み先（詳細は要確認）
+VAR_AREA EQU 0xC600  ; 変数領域先頭（配列変数）
+FIXED_VAR EQU 0xC686  ; 固定変数 A のアドレス
+FIXED_VAR_C EQU 0xC688  ; パッチされる LIDP の初期値（固定変数 C）
+PTR_SAVE EQU 0xC6B1  ; 実行ポインタ退避先
+RAM_C6DA EQU 0xC6DA  ; 初期設定で 0 を書く領域（用途は要確認）
+TEXT_BUF EQU 0xC7B0  ; 表示テキストバッファ
+DISP_TOP EQU 0xF800  ; 表示 RAM 先頭
+DISP_PEEK EQU 0xF83B  ; PEEK 用の表示 RAM 基準
+LC390 EQU 0xC390
+LC391 EQU 0xC391
+LC3A6 EQU 0xC3A6
+LC3B8 EQU 0xC3B8
+LC4BA EQU 0xC4BA
+LC4F1 EQU 0xC4F1
+LC4F3 EQU 0xC4F3
+LC520 EQU 0xC520
+LC550 EQU 0xC550
+LC575 EQU 0xC575
+LC580 EQU 0xC580
+LC5D0 EQU 0xC5D0
 
 
 ; ------------------------------------------------------------
@@ -23,7 +48,7 @@ LC5D0 EQU 0xC5D0  ; オーバーラップ入口または範囲外のため EQU �
 ; ------------------------------------------------------------
 LC200:
     IX                   ; C200: 04
-    CAL 0x11F9           ; C201: F1 F9 ; <ROM ページ内コール>  ; ROM: Y ← テキストバッファ-1
+    CAL ROM_SETY_TXT     ; C201: F1 F9 ; <ROM ページ内コール>  ; ROM: Y ← テキストバッファ-1
     LP 0x20              ; C203: A0
     LDM                  ; C204: 59
     PUSH                 ; C205: 34
@@ -40,9 +65,9 @@ LC20A:
     IYS                  ; C213: 26
     JRM LC20A            ; C214: 2D 0B ; <REL 相対>
 LC216:
-    CAL 0x11C7           ; C216: F1 C7 ; <ROM ページ内コール>  ; ROM: X を退避
-    CAL 0x11AF           ; C218: F1 AF ; <ROM ページ内コール>  ; ROM: PRINT 表示 (BASIC ROM 44FB)
-    CAL 0x11D2           ; C21A: F1 D2 ; <ROM ページ内コール>  ; ROM: X を復帰
+    CAL ROM_PUSH_X       ; C216: F1 C7 ; <ROM ページ内コール>  ; ROM: X を退避
+    CAL ROM_PRINT        ; C218: F1 AF ; <ROM ページ内コール>  ; ROM: PRINT 表示 (BASIC ROM 44FB)
+    CAL ROM_POP_X        ; C21A: F1 D2 ; <ROM ページ内コール>  ; ROM: X を復帰
 LC21C:
     JP LC3AA             ; C21C: 79 C3 AA ; <ABS 絶対アドレス>
 
@@ -106,7 +131,7 @@ LC23C:
 LC252:
     LIB 0xF7             ; C252: 03 F7
     LIA 0xFF             ; C254: 02 FF
-    CAL 0x11EE           ; C256: F1 EE ; <ROM ページ内コール>  ; ROM: Y ← BA (DEG/SQR 用)
+    CAL ROM_SETY_BA      ; C256: F1 EE ; <ROM ページ内コール>  ; ROM: Y ← BA (DEG/SQR 用)
     LIA 0x01             ; C258: 02 01
     PUSH                 ; C25A: 34
     LIA 0x3B             ; C25B: 02 3B
@@ -184,9 +209,9 @@ LC2B4:
 ; CAL 11AF（BASIC ROM 44FB）で表示する共通処理。
 ; ------------------------------------------------------------
 LC2B7:
-    CAL 0x11C7           ; C2B7: F1 C7 ; <ROM ページ内コール>  ; ROM: X を退避
-    CAL 0x11AF           ; C2B9: F1 AF ; <ROM ページ内コール>  ; ROM: PRINT 表示 (BASIC ROM 44FB)
-    CAL 0x11D2           ; C2BB: F1 D2 ; <ROM ページ内コール>  ; ROM: X を復帰
+    CAL ROM_PUSH_X       ; C2B7: F1 C7 ; <ROM ページ内コール>  ; ROM: X を退避
+    CAL ROM_PRINT        ; C2B9: F1 AF ; <ROM ページ内コール>  ; ROM: PRINT 表示 (BASIC ROM 44FB)
+    CAL ROM_POP_X        ; C2BB: F1 D2 ; <ROM ページ内コール>  ; ROM: X を復帰
     JP LC3A9             ; C2BD: 79 C3 A9 ; <ABS 絶対アドレス>  ; メインループ戻り口
 LC2C0:
     LP 0x20              ; C2C0: A0
@@ -200,7 +225,7 @@ LC2C0:
 ; &C6DA へ 0 を書く。C2D0 と対の入口。
 ; ------------------------------------------------------------
 LC2CA:
-    LIDP 0xC6DA          ; C2CA: 10 C6 DA ; <ABS 絶対アドレス>
+    LIDP RAM_C6DA        ; C2CA: 10 C6 DA ; <ABS 絶対アドレス>  ; 初期設定で 0 を書く領域
     LIA 0x00             ; C2CD: 02 00
     STD                  ; C2CF: 52
 
@@ -220,7 +245,7 @@ LC2D4:
     LIA 0x00             ; C2D4: 02 00
 LC2D6:
     LII 0x20             ; C2D6: 00 20
-    LIDP 0xC7B0          ; C2D8: 10 C7 B0 ; <ABS 絶対アドレス>
+    LIDP TEXT_BUF        ; C2D8: 10 C7 B0 ; <ABS 絶対アドレス>  ; 表示テキストバッファ
     FILD                 ; C2DB: 1F
     RTN                  ; C2DC: 37
 
@@ -238,7 +263,7 @@ LC2D6:
 ; 実行ポインタ（内部RAM 04/05）を &C6B1 へ退避し、内部RAM 0x15 の値でポインタを前後に調整して戻る。エラー表示のカーソル位置合わせとみられる。
 ; ------------------------------------------------------------
 LC2E4:
-    LIDP 0xC6B1          ; C2E4: 10 C6 B1 ; <ABS 絶対アドレス>
+    LIDP PTR_SAVE        ; C2E4: 10 C6 B1 ; <ABS 絶対アドレス>  ; 実行ポインタ退避先
     LP 0x04              ; C2E7: 84
     LII 0x01             ; C2E8: 00 01
     EXWD                 ; C2EA: 19
@@ -263,7 +288,7 @@ LC2F7:
     MVW                  ; C2FE: 08
     LIP 0xF1             ; C2FF: 12 F1
     LP 0x0F              ; C301: 8F
-    CAL 0x11E0           ; C302: F1 E0 ; <ROM ページ内コール>  ; ROM: ポート C 初期化
+    CAL ROM_PORTC_INIT   ; C302: F1 E0 ; <ROM ページ内コール>  ; ROM: ポート C 初期化
     CALL LC59A           ; C304: 78 C5 9A ; <ABS 絶対アドレス>  ; 作業フラグクリア
 
 ; ------------------------------------------------------------
@@ -328,9 +353,9 @@ LC30E:
 ; [C367] COM$ 処理（推測）
 ; X を退避 (CAL 11C7) して拡張ルーチン &C5D0 を呼び、X を復帰 (CAL 11D2) する。トークン 0x89 の行き先。
 ; ------------------------------------------------------------
-    CAL 0x11C7           ; C367: F1 C7 ; <ROM ページ内コール>  ; ROM: X を退避
+    CAL ROM_PUSH_X       ; C367: F1 C7 ; <ROM ページ内コール>  ; ROM: X を退避
     CALL LC5D0           ; C369: 78 C5 D0 ; <ABS 絶対アドレス>
-    CAL 0x11D2           ; C36C: F1 D2 ; <ROM ページ内コール>  ; ROM: X を復帰
+    CAL ROM_POP_X        ; C36C: F1 D2 ; <ROM ページ内コール>  ; ROM: X を復帰
     JRP LC3AA            ; C36E: 2C 3B ; <REL 相対>
 
 ; ------------------------------------------------------------
@@ -369,10 +394,10 @@ LC378:
     IXL                  ; C385: 24
     CPIA 0x31            ; C386: 67 31
     JRNZP LC395          ; C388: 28 0C ; <REL 相対>
-    LIDP 0xC391          ; C38A: 10 C3 91 ; <ABS 絶対アドレス>
+    LIDP LC391           ; C38A: 10 C3 91 ; <ABS 絶対アドレス>  ; 自己書き換え位置（後続 LIDP のオペランド下位バイト）
     EXAB                 ; C38D: DA
     STD                  ; C38E: 52
-    LIDP 0xC686          ; C38F: 10 C6 86 ; <ABS 絶対アドレス>
+    LIDP FIXED_VAR       ; C38F: 10 C6 86 ; <ABS 絶対アドレス>  ; 固定変数 A
     LDD                  ; C392: 57
     EXAB                 ; C393: DA
     IX                   ; C394: 04
@@ -383,11 +408,11 @@ LC395:
     JRZP LC39C           ; C399: 38 02 ; <REL 相対>
     DX                   ; C39B: 05
 LC39C:
-    LIDP 0xC3A6          ; C39C: 10 C3 A6 ; <ABS 絶対アドレス>
+    LIDP LC3A6           ; C39C: 10 C3 A6 ; <ABS 絶対アドレス>  ; 自己書き換え位置（後続 LIDP のオペランド下位バイト）
     EXAB                 ; C39F: DA
     STD                  ; C3A0: 52
     CALL LC500           ; C3A1: 78 C5 00 ; <ABS 絶対アドレス>  ; 式評価サブルーチン・コール
-    LIDP 0xC688          ; C3A4: 10 C6 88 ; <ABS 絶対アドレス>
+    LIDP FIXED_VAR_C     ; C3A4: 10 C6 88 ; <ABS 絶対アドレス>  ; パッチ対象 LIDP の初期値
     LP 0x10              ; C3A7: 90
     MVDM                 ; C3A8: 53
 
@@ -477,7 +502,7 @@ LC40E:
 ; 画面クリア（CLS 相当）。
 ; ------------------------------------------------------------
 LC418:
-    LIDP 0xF800          ; C418: 10 F8 00 ; <ABS 絶対アドレス>
+    LIDP DISP_TOP        ; C418: 10 F8 00 ; <ABS 絶対アドレス>  ; 表示 RAM 先頭
     LDPC                 ; C41B: 56
     LII 0x3B             ; C41C: 00 3B
     FILD                 ; C41E: 1F
@@ -490,7 +515,7 @@ LC418:
 ; LIDP &C600 を FILD し、変数領域をクリアする。
 ; ------------------------------------------------------------
 LC425:
-    LIDP 0xC600          ; C425: 10 C6 00 ; <ABS 絶対アドレス>
+    LIDP VAR_AREA        ; C425: 10 C6 00 ; <ABS 絶対アドレス>  ; 変数領域先頭
     LDPC                 ; C428: 56
     LII 0x9F             ; C429: 00 9F
     FILD                 ; C42B: 1F
@@ -510,12 +535,12 @@ LC42F:
     EXAM                 ; C439: DB
     LP 0x00              ; C43A: 80
     EXAM                 ; C43B: DB
-    LIDP 0x0000          ; C43C: 10 00 00 ; <ABS 絶対アドレス>
+    LIDP BEEP_BUF        ; C43C: 10 00 00 ; <ABS 絶対アドレス>  ; BEEP パターン書き込み先
     LIA 0x51             ; C43F: 02 51
-    CAL 0x1FB1           ; C441: FF B1 ; <ROM ページ内コール>  ; ROM: ポート C 出力 (BEEP)
+    CAL ROM_PORTC_OUT    ; C441: FF B1 ; <ROM ページ内コール>  ; ROM: ポート C 出力 (BEEP)
     FILD                 ; C443: 1F
     LIA 0x41             ; C444: 02 41
-    CAL 0x1FB1           ; C446: FF B1 ; <ROM ページ内コール>  ; ROM: ポート C 出力 (BEEP)
+    CAL ROM_PORTC_OUT    ; C446: FF B1 ; <ROM ページ内コール>  ; ROM: ポート C 出力 (BEEP)
     FILD                 ; C448: 1F
     LOOP 0x0E            ; C449: 2F 0E ; <REL 戻りバイト数>
     JP LC3A9             ; C44B: 79 C3 A9 ; <ABS 絶対アドレス>  ; メインループ戻り口
@@ -525,9 +550,9 @@ LC42F:
 ; CAL 1D0D でキーを待ち、一時停止する。
 ; ------------------------------------------------------------
 LC44E:
-    CAL 0x11C7           ; C44E: F1 C7 ; <ROM ページ内コール>  ; ROM: X を退避
-    CAL 0x1D0D           ; C450: FD 0D ; <ROM ページ内コール>  ; ROM: キー待ち (STOP)
-    CAL 0x11D2           ; C452: F1 D2 ; <ROM ページ内コール>  ; ROM: X を復帰
+    CAL ROM_PUSH_X       ; C44E: F1 C7 ; <ROM ページ内コール>  ; ROM: X を退避
+    CAL ROM_KEY_WAIT     ; C450: FD 0D ; <ROM ページ内コール>  ; ROM: キー待ち (STOP)
+    CAL ROM_POP_X        ; C452: F1 D2 ; <ROM ページ内コール>  ; ROM: X を復帰
     JP LC3AA             ; C454: 79 C3 AA ; <ABS 絶対アドレス>
 
 ; ------------------------------------------------------------
@@ -548,7 +573,7 @@ LC45C:
     EXAB                 ; C465: DA
 LC466:
     LIB 0xF8             ; C466: 03 F8
-    CAL 0x11F5           ; C468: F1 F5 ; <ROM ページ内コール>  ; ROM: Y ← BA-1 (DEG/SQR 用)
+    CAL ROM_SETY_BA1     ; C468: F1 F5 ; <ROM ページ内コール>  ; ROM: Y ← BA-1 (DEG/SQR 用)
     CALL LC500           ; C46A: 78 C5 00 ; <ABS 絶対アドレス>  ; 式評価サブルーチン・コール
     IY                   ; C46D: 06
     MVDM                 ; C46E: 53
@@ -566,8 +591,8 @@ LC466:
 ; ------------------------------------------------------------
 LC47B:
     CALL LC500           ; C47B: 78 C5 00 ; <ABS 絶対アドレス>  ; 式評価サブルーチン・コール
-    CAL 0x11C7           ; C47E: F1 C7 ; <ROM ページ内コール>  ; ROM: X を退避
-    CAL 0x118F           ; C480: F1 8F ; <ROM ページ内コール>  ; ROM: X ← (C6E1) プログラム先頭取得
+    CAL ROM_PUSH_X       ; C47E: F1 C7 ; <ROM ページ内コール>  ; ROM: X を退避
+    CAL ROM_GET_TOP      ; C480: F1 8F ; <ROM ページ内コール>  ; ROM: X ← (C6E1) プログラム先頭取得
     LP 0x10              ; C482: 90
     JRP LC489            ; C483: 2C 05 ; <REL 相対>
 LC485:
@@ -585,7 +610,7 @@ LC489:
     POP                  ; C493: 5B
     JP LC30E             ; C494: 79 C3 0E ; <ABS 絶対アドレス>  ; コマンド判断（ディスパッチ）
 LC497:
-    CAL 0x11D2           ; C497: F1 D2 ; <ROM ページ内コール>  ; ROM: X を復帰
+    CAL ROM_POP_X        ; C497: F1 D2 ; <ROM ページ内コール>  ; ROM: X を復帰
     LIA 0x04             ; C499: 02 04
     LP 0x14              ; C49B: 94
     EXAM                 ; C49C: DB
@@ -614,9 +639,9 @@ LC4A8:
     SBM                  ; C4B2: 45
     EXAB                 ; C4B3: DA
 LC4B4:
-    LIDP 0xC4BA          ; C4B4: 10 C4 BA ; <ABS 絶対アドレス>
+    LIDP LC4BA           ; C4B4: 10 C4 BA ; <ABS 絶対アドレス>  ; 自己書き換え位置（後続 LIDP のオペランド下位バイト）
     STD                  ; C4B7: 52
-    LIDP 0xF83B          ; C4B8: 10 F8 3B ; <ABS 絶対アドレス>
+    LIDP DISP_PEEK       ; C4B8: 10 F8 3B ; <ABS 絶対アドレス>  ; PEEK 用の表示 RAM 基準
     LDD                  ; C4BB: 57
     RTN                  ; C4BC: 37
 
@@ -648,7 +673,7 @@ LC4C9:
     JP LC3AA             ; C4D0: 79 C3 AA ; <ABS 絶対アドレス>
 LC4D3:
     EXAM                 ; C4D3: DB
-    CAL 0x1899           ; C4D4: F8 99 ; <ROM ページ内コール>  ; ROM: X ← (1C,1D) NEXT の戻り
+    CAL ROM_NEXT_RET     ; C4D4: F8 99 ; <ROM ページ内コール>  ; ROM: X ← (1C,1D) NEXT の戻り
     JRP LC4E3            ; C4D6: 2C 0C ; <REL 相対>
 
 ; ------------------------------------------------------------
@@ -722,11 +747,11 @@ LC51C:
 ; INKEY$ (CAL 1F44) など関数を含む項の評価。
 ; ------------------------------------------------------------
     JRNZP LC53C          ; C52F: 28 0C ; <REL 相対>
-    CAL 0x11C7           ; C531: F1 C7 ; <ROM ページ内コール>  ; ROM: X を退避
-    CAL 0x1F44           ; C533: FF 44 ; <ROM ページ内コール>  ; ROM: INKEY$ キースキャン
+    CAL ROM_PUSH_X       ; C531: F1 C7 ; <ROM ページ内コール>  ; ROM: X を退避
+    CAL ROM_INKEY        ; C533: FF 44 ; <ROM ページ内コール>  ; ROM: INKEY$ キースキャン
     LP 0x10              ; C535: 90
     EXAM                 ; C536: DB
-    CAL 0x11D2           ; C537: F1 D2 ; <ROM ページ内コール>  ; ROM: X を復帰
+    CAL ROM_POP_X        ; C537: F1 D2 ; <ROM ページ内コール>  ; ROM: X を復帰
     LP 0x10              ; C539: 90
     EXAM                 ; C53A: DB
     RTN                  ; C53B: 37
@@ -771,9 +796,9 @@ LC560:
     EXAM                 ; C56C: DB
     ADIM 0x86            ; C56D: 70 86
 LC56F:
-    LIDP 0xC575          ; C56F: 10 C5 75 ; <ABS 絶対アドレス>
+    LIDP LC575           ; C56F: 10 C5 75 ; <ABS 絶対アドレス>  ; 自己書き換え位置（後続 LIDP のオペランド下位バイト）
     MVDM                 ; C572: 53
-    LIDP 0xC688          ; C573: 10 C6 88 ; <ABS 絶対アドレス>
+    LIDP FIXED_VAR_C     ; C573: 10 C6 88 ; <ABS 絶対アドレス>  ; パッチ対象 LIDP の初期値
     MVMD                 ; C576: 55
     IXL                  ; C577: 24
     CPIA 0x31            ; C578: 67 31

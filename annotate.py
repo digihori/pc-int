@@ -118,8 +118,28 @@ for addr, label, text, b, mk in insns:
         out.append("; ------------------------------------------------------------")
     if label: out.append(f"{label}:")
     comment = ""
-    m = re.match(r'CAL (0x[0-9A-F]{4})', text)
-    if m and int(m.group(1),16) in ROM: comment = ROM[int(m.group(1),16)]
+    ROM_BY_NAME = {v.split(":")[0].replace("ROM","ROM",1): None for v in []}
+    NAME2PURPOSE = {
+      "ROM_GET_TOP": "ROM: X ← (C6E1) プログラム先頭取得", "ROM_PRINT": "ROM: PRINT 表示 (BASIC ROM 44FB)",
+      "ROM_PUSH_X": "ROM: X を退避", "ROM_POP_X": "ROM: X を復帰", "ROM_PORTC_INIT": "ROM: ポート C 初期化",
+      "ROM_SETY_BA": "ROM: Y ← BA (DEG/SQR 用)", "ROM_SETY_BA1": "ROM: Y ← BA-1 (DEG/SQR 用)",
+      "ROM_SETY_TXT": "ROM: Y ← テキストバッファ-1", "ROM_NEXT_RET": "ROM: X ← (1C,1D) NEXT の戻り",
+      "ROM_KEY_WAIT": "ROM: キー待ち (STOP)", "ROM_INKEY": "ROM: INKEY$ キースキャン",
+      "ROM_PORTC_OUT": "ROM: ポート C 出力 (BEEP)",
+    }
+    m = re.match(r'CAL (ROM_[A-Z0-9_]+)', text)
+    if m and m.group(1) in NAME2PURPOSE: comment = NAME2PURPOSE[m.group(1)]
+    LIDP_NOTE = {
+      "VAR_AREA": "変数領域先頭", "FIXED_VAR": "固定変数 A", "FIXED_VAR_C": "パッチ対象 LIDP の初期値",
+      "PTR_SAVE": "実行ポインタ退避先", "TEXT_BUF": "表示テキストバッファ", "DISP_TOP": "表示 RAM 先頭",
+      "DISP_PEEK": "PEEK 用の表示 RAM 基準", "BEEP_BUF": "BEEP パターン書き込み先", "RAM_C6DA": "初期設定で 0 を書く領域",
+      "LC391": "自己書き換え位置（後続 LIDP のオペランド下位バイト）",
+      "LC3A6": "自己書き換え位置（後続 LIDP のオペランド下位バイト）",
+      "LC4BA": "自己書き換え位置（後続 LIDP のオペランド下位バイト）",
+      "LC575": "自己書き換え位置（後続 LIDP のオペランド下位バイト）",
+    }
+    m = re.match(r'LIDP ([A-Z][A-Z0-9_]+)', text)
+    if m and m.group(1) in LIDP_NOTE and not comment: comment = LIDP_NOTE[m.group(1)]
     m = re.match(r'(CALL|JP|JPZ|JPC|JPNC|JPNZ) (?:0x|L)([0-9A-F]{4})', text)
     if m and int(m.group(2),16) in NAMES and int(m.group(2),16) != addr:
         comment = NAMES[int(m.group(2),16)]

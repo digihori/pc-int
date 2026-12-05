@@ -128,18 +128,74 @@ def marker(a, bs):
     if d[1]==PAGE: return " ; <ROM ページ内コール>"
     return ""
 
+
+# ---- machine-dependent symbols (defined by EQU in the header) ----
+ROM_NAMES = {
+ 0x118F: "ROM_GET_TOP",   # X <- (C6E1) program top
+ 0x11AF: "ROM_PRINT",     # PRINT display (BASIC ROM 44FB)
+ 0x11C7: "ROM_PUSH_X",    # push X
+ 0x11D2: "ROM_POP_X",     # pop X
+ 0x11E0: "ROM_PORTC_INIT",# port C init
+ 0x11EE: "ROM_SETY_BA",   # Y <- BA
+ 0x11F5: "ROM_SETY_BA1",  # Y <- BA-1
+ 0x11F9: "ROM_SETY_TXT",  # Y <- text buffer - 1
+ 0x1899: "ROM_NEXT_RET",  # X <- (1C,1D) NEXT return
+ 0x1D0D: "ROM_KEY_WAIT",  # key wait (STOP)
+ 0x1F44: "ROM_INKEY",     # INKEY$ key scan
+ 0x1FB1: "ROM_PORTC_OUT", # port C output (BEEP)
+}
+ROM_COMMENTS = {
+ 0x118F: "プログラム先頭取得 X←(C6E1)", 0x11AF: "PRINT表示 (BASIC ROM 44FB)",
+ 0x11C7: "X退避", 0x11D2: "X復帰", 0x11E0: "ポートC初期化",
+ 0x11EE: "Y←BA (DEG/SQR用)", 0x11F5: "Y←BA-1 (DEG/SQR用)",
+ 0x11F9: "Y←テキストバッファ-1", 0x1899: "X←(1C,1D) NEXTの戻り",
+ 0x1D0D: "キー待ち (STOP)", 0x1F44: "INKEY$キースキャン", 0x1FB1: "ポートC出力 (BEEP)",
+}
+DATA_NAMES = {
+ 0x0000: "BEEP_BUF",    # BEEP pattern write base (details unconfirmed)
+ 0xC600: "VAR_AREA",    # variable area top (array variables)
+ 0xC686: "FIXED_VAR",   # fixed variable A (A=C686..Z=C69F)
+ 0xC688: "FIXED_VAR_C", # initial operand of patched LIDP (= variable C)
+ 0xC6B1: "PTR_SAVE",    # execution pointer save area
+ 0xC6DA: "RAM_C6DA",    # zeroed at init (purpose unconfirmed)
+ 0xC7B0: "TEXT_BUF",    # display text buffer
+ 0xF800: "DISP_TOP",    # display RAM top (COS)
+ 0xF83B: "DISP_PEEK",   # display RAM base for PEEK
+}
+DATA_COMMENTS = {
+ 0x0000: "BEEPのパターン書き込み先（詳細は要確認）", 0xC600: "変数領域先頭（配列変数）",
+ 0xC686: "固定変数 A のアドレス", 0xC688: "パッチされる LIDP の初期値（固定変数 C）",
+ 0xC6B1: "実行ポインタ退避先", 0xC6DA: "初期設定で 0 を書く領域（用途は要確認）",
+ 0xC7B0: "表示テキストバッファ", 0xF800: "表示 RAM 先頭", 0xF83B: "PEEK 用の表示 RAM 基準",
+}
+PATCH_POINTS = {0xC391, 0xC3A6, 0xC4BA, 0xC575}  # LIDP operands patched at runtime (self-modifying)
+
 legend="; マーカー: <ABS>=絶対アドレス即値 (移植時に要変更), <REL>=相対 (即値はアドレスではない), <ROM>=ROM内アドレス"
 addrset={a for a,_,_,_ in lines}
 # label every in-range branch/call target plus the expansion entry C5D0.
 # CAL (ROM) targets stay numeric.
-label_targets={t for t in targets if start<=t<=end} | {0xC5D0}
+label_targets={t for t in targets if start<=t<=end} | {0xC5D0} | PATCH_POINTS
 equ_targets=sorted(t for t in label_targets if t not in addrset)
 def lab(t): return f"L{t:04X}"
 def with_labels(source, t):
+    if source.startswith("CAL") and t in ROM_NAMES:
+        return re.sub(r'0x[0-9A-F]{4}', ROM_NAMES[t], source, count=1)
+    if source.startswith("LIDP"):
+        m = re.search(r'0x([0-9A-F]{4})', source)
+        if m:
+            v = int(m.group(1), 16)
+            if v in DATA_NAMES: return source.replace(m.group(0), DATA_NAMES[v], 1)
+            if v in PATCH_POINTS: return source.replace(m.group(0), lab(v), 1)
+        return source
     if t is not None and t in label_targets:
         return re.sub(r'0x[0-9A-F]{4}', lab(t), source, count=1)
     return source
-equ_lines=[f"{lab(t)} EQU 0x{t:04X}  ; オーバーラップ入口または範囲外のため EQU で定義" for t in equ_targets]
+equ_lines = ["; --- ROM ルーチン (機種依存) ---"] \
+  + [f"{ROM_NAMES[a]} EQU 0x{a:04X}  ; {ROM_COMMENTS[a]}" for a in sorted(ROM_NAMES)] \
+  + ["; --- データアドレス (機種依存) ---"] \
+  + [f"{DATA_NAMES[a]} EQU 0x{a:04X}  ; {DATA_COMMENTS[a]}" for a in sorted(DATA_NAMES)] \
+  + ["; --- コード内ラベル (オーバーラップ入口・自己書き換え位置) ---"] \
+  + [f"{lab(t)} EQU 0x{t:04X}" for t in equ_targets]
 
 out=[f"ORG 0x{start:04X}", legend]+equ_lines+[""]
 for a,source,bs,t in lines:
